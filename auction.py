@@ -1,63 +1,73 @@
 from data import players, teams
 
+# bid function
 def bid(player_id):
 
     if player_id not in players:
-        return "Player not found"
+        return "Player Not Found"
 
-    player = players[player_id]
+    if players[player_id]['status'] == "sold":
+        return "Player Already Sold"
 
-    if player['status'] == "sold":
-        return "Player already sold"
+    current_bid = players[player_id]['base_price']
+    winner = 0
 
-    current_bid = player['base_price']
-    highest_bidder = None
+    print("Player Name :", players[player_id]['name'])
+    print("Base Price :", current_bid, "Cr")
 
-    print(f"\nPlayer : {player['name']}")
-    print(f"Base Price : {current_bid} Cr")
+    bid_teams = []
 
-    active = []
+    for team in teams:
+        if teams[team]['purse'] >= current_bid:
+            bid_teams.append(team)
 
-    for team_id, info in teams.items():
-        if info['purse'] >= current_bid:
-            active.append(team_id)
+    if len(bid_teams) == 0:
+        return "No Team Has Enough Purse"
 
-    if len(active) == 0:
-        return "No team can buy this player"
+    while len(bid_teams) > 1:
 
-    while len(active) > 1:
+        i = 0
 
-        for team_id in active[:]:
+        while i < len(bid_teams):
 
-            print(f"\nCurrent Bid : {current_bid} Cr")
-            print(teams[team_id]['name'])
+            team = bid_teams[i]
 
-            choice = input("Enter Bid Amount or PASS : ").upper()
+            print("Current Bid :", current_bid, "Cr")
+            print("Team :", teams[team]['name'])
 
-            if choice == "PASS":
-                active.remove(team_id)
+            choice = input("Enter Bid Amount or PASS : ")
+
+            if choice.upper() == "PASS":
+                bid_teams.remove(team)
 
             else:
 
                 amount = int(choice)
 
-                if amount > current_bid and amount <= teams[team_id]['purse']:
-                    current_bid = amount
-                    highest_bidder = team_id
+                if amount > current_bid:
+
+                    if amount <= teams[team]['purse']:
+                        current_bid = amount
+                        winner = team
+                    else:
+                        print("Not Enough Purse")
+
                 else:
                     print("Invalid Bid")
 
-            if len(active) == 1:
+            if len(bid_teams) == 1:
                 break
 
-    if highest_bidder == None:
-        highest_bidder = active[0]
+            i = i + 1
 
-    player['status'] = "sold"
-    player['sold_to'] = highest_bidder
-    player['sold_price'] = current_bid
+    if winner == 0:
+        winner = bid_teams[0]
 
-    teams[highest_bidder]['purse'] -= current_bid
-    teams[highest_bidder]['players'].append(player_id)
+    players[player_id]['status'] = "sold"
+    players[player_id]['sold_to'] = winner
+    players[player_id]['sold_price'] = current_bid
 
-    return f"{player['name']} SOLD to {teams[highest_bidder]['name']} for {current_bid} Cr"
+    teams[winner]['purse'] = teams[winner]['purse'] - current_bid
+    teams[winner]['players'].append(player_id)
+
+    return players[player_id]['name'] + " Sold To " + teams[winner]['name'] + " For " + str(current_bid) + " Cr"

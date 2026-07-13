@@ -1,23 +1,32 @@
 from data import teams, players
 
+# view teams function
 def view_teams():
-    for team_id, info in teams.items():
-        print(f"{team_id}. {info['name']} | Purse Left: {info['purse']} Cr | Players Bought: {len(info['players'])}")
 
-def team_summary(team_id):
-    if team_id not in teams:
-        print("Team not found")
+    for team in teams:
+
+        print(team, ".", teams[team]['name'],
+              "| Purse Left :", teams[team]['purse'],
+              "Cr | Players Bought :", len(teams[team]['players']))
+
+
+# team summary function
+def team_summary(team):
+
+    if team not in teams:
+        print("Team Not Found")
         return
 
-    info = teams[team_id]
+    print("Team :", teams[team]['name'])
+    print("Purse Left :", teams[team]['purse'], "Cr")
+    print("Players Bought :")
 
-    print(f"\nTeam : {info['name']}")
-    print(f"Purse Left : {info['purse']} Cr")
-    print("Players Bought:")
+    if len(teams[team]['players']) == 0:
+        print("No Players Bought Yet")
+        return
 
-    if len(info['players']) == 0:
-        print("No players bought yet")
+    for player in teams[team]['players']:
 
-    for pid in info['players']:
-        p = players[pid]
-        print(f"{p['name']} ({p['role']}) - {p['sold_price']} Cr")
+        print(players[player]['name'], "(",
+              players[player]['role'], ") -",
+              players[player]['sold_price'], "Cr")

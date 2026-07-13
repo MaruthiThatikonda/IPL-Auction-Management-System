@@ -1,12 +1,20 @@
 from data import players, teams
 
+# view players function
 def view_players():
 
-    for player_id, info in players.items():
+    for player in players:
 
-        if info['status'] == "sold":
-            status = f"SOLD to {teams[info['sold_to']]['name']} for {info['sold_price']} Cr"
+        if players[player]['status'] == "sold":
+
+            print(player, ".", players[player]['name'], "(",
+                  players[player]['role'], ")", "| Base Price :",
+                  players[player]['base_price'], "Cr | SOLD to",
+                  teams[players[player]['sold_to']]['name'], "for",
+                  players[player]['sold_price'], "Cr")
+
         else:
-            status = "UNSOLD"
 
-        print(f"{player_id}. {info['name']} ({info['role']}) | Base Price: {info['base_price']} Cr | {status}")
+            print(player, ".", players[player]['name'], "(",
+                  players[player]['role'], ")", "| Base Price :",
+                  players[player]['base_price'], "Cr | UNSOLD")
